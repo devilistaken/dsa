@@ -1,3 +1,4 @@
+#define _DARWIN_C_SOURCE
 /* optimizer.c — comparable valve placement algorithms for ValveWise */
 #define _POSIX_C_SOURCE 199309L
 #include "optimizer.h"
@@ -385,6 +386,9 @@ OptimizationReport *run_full_optimization(Graph *g, int budget, const ScenarioSe
     report->memory_kb = -1;
 #else
     struct rusage usage; report->memory_kb = getrusage(RUSAGE_SELF, &usage) == 0 ? usage.ru_maxrss : -1;
+#ifdef __APPLE__
+    if (report->memory_kb >= 0) report->memory_kb /= 1024;
+#endif
 #endif
     free(candidates); return report;
 }
